@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import ScoreList from '../components/ScoreList';
 import { Trophy, Gamepad2, Info } from 'lucide-react';
@@ -36,9 +36,9 @@ const ScoresPage = () => {
     };
   }, []);
 
-  const handleDelete = (id) => {
-    setScores(prev => prev.filter(s => s.id !== id));
-  };
+  const handleDelete = useCallback((id) => {
+    setScores(prev => prev.filter(score => score.id !== id));
+  }, []);
 
   return (
     <div className="app-container">
