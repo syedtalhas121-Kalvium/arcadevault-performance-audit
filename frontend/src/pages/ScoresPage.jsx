@@ -8,18 +8,32 @@ const ScoresPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchScores = async () => {
       setLoading(true);
       try {
-        const res = await axios.get('/api/scores');
-        setScores(res.data);
+        const res = await axios.get('/api/scores?page=1&limit=20', {
+          signal: controller.signal
+        });
+        setScores(res.data.data);
       } catch (err) {
-        console.error(err);
+        if (err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
+          console.error('Failed to load scores:', err);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
-    fetchScores();
+
+    const requestId = setTimeout(fetchScores, 0);
+
+    return () => {
+      clearTimeout(requestId);
+      controller.abort();
+    };
   }, []);
 
   const handleDelete = (id) => {
