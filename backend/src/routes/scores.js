@@ -3,6 +3,14 @@ const router = express.Router();
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
+const LIST_SELECT = {
+  id: true,
+  game: true,
+  player: true,
+  score: true,
+  date: true
+};
+
 router.get('/', async (req, res) => {
   try {
     const requestedPage = Number.parseInt(req.query.page, 10);
@@ -17,6 +25,7 @@ router.get('/', async (req, res) => {
       prisma.score.findMany({
         skip,
         take: limit,
+        select: LIST_SELECT,
         orderBy: { date: 'desc' }
       }),
       prisma.score.count()
